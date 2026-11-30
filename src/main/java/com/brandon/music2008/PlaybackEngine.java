@@ -162,7 +162,7 @@ final class PlaybackEngine implements AutoCloseable {
             while (!closed && next.equals(desired.get()) && sequencer.isRunning()) {
                 synchronized (wake) { try { wake.wait(50); } catch (InterruptedException e) { break; } }
             }
-            log.debug("Stopped {} at {}ms of {}ms (closed={}, stillDesired={}, sequencerRunning={})", next.name(),
+            log.info("Stopped {} at {}ms of {}ms (closed={}, stillDesired={}, sequencerRunning={})", next.name(),
                 sequencer.getMicrosecondPosition() / 1000, seq.getMicrosecondLength() / 1000,
                 closed, next.equals(desired.get()), sequencer.isRunning());
             sequencer.stop();
