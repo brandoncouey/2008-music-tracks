@@ -47,6 +47,7 @@ public class Music2008Plugin extends Plugin {
 
     private String catalogueError;
     private volatile String lastName;
+    private PlaybackEngine.Request lastRequest;
     private long revision;
     private boolean mutedByUs;
     private volatile String preview;
@@ -299,6 +300,8 @@ public class Music2008Plugin extends Plugin {
             if (now != null) name = now.getText();
         }
         if (name != null) name = name.replaceAll("<[^>]*>", "").trim();
+        name = holdThroughBlank(name, preview != null, client.getGameState() == GameState.LOGGED_IN,
+            lastRequest, engine.isActive(lastRequest));
 
         // Don't activate replacement when game music is muted
         double vol = effectiveVolume();
@@ -318,6 +321,7 @@ public class Music2008Plugin extends Plugin {
             lastName = name;
         }
 
+        lastRequest = request;
         engine.request(request);
         engine.setVolume(vol);
 
@@ -354,6 +358,18 @@ public class Music2008Plugin extends Plugin {
                     assetStatusLabel.setText(am);
             });
         }
+    }
+
+    /**
+     * OSRS blanks the now-playing text when its (shorter) original track ends. A replacement that is
+     * still playing keeps its song through that gap instead of being cut off; a non-blank name (a real
+     * track change) or a mute still ends it.
+     */
+    static String holdThroughBlank(String name, boolean previewing, boolean loggedIn,
+                                   PlaybackEngine.Request last, boolean lastActive) {
+        if (name != null && !name.isEmpty()) return name;
+        if (previewing || !loggedIn || last == null || !lastActive) return name;
+        return last.name();
     }
 
     private double effectiveVolume() {
