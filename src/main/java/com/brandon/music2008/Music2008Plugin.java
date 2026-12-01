@@ -303,12 +303,12 @@ public class Music2008Plugin extends Plugin {
         name = holdThroughBlank(name, preview != null, client.getGameState() == GameState.LOGGED_IN,
             lastRequest, engine.isActive(lastRequest));
 
-        // Don't activate replacement when game music is muted
+        // Muting only silences the synth: the song keeps playing at volume 0, so unmuting resumes
+        // it mid-song instead of restarting it.
         double vol = effectiveVolume();
-        boolean gameMuted = vol < 0.001;
         if (preview != null && client.getGameState() != GameState.LOGGED_IN) vol = 0.35;
 
-        Filepath midi = (name == null || catalog == null || gameMuted) ? null : catalog.midiFor(name);
+        Filepath midi = (name == null || catalog == null) ? null : catalog.midiFor(name);
         PlaybackEngine.Request request = midi == null ? null
             : new PlaybackEngine.Request(name, AssetManager.soundbankPath(), midi, config.loop(), revision);
 
